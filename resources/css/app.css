@@ -1,0 +1,152 @@
+@import 'tailwindcss';
+@import '../../vendor/livewire/flux/dist/flux.css';
+
+@source '../views';
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../vendor/livewire/flux-pro/stubs/**/*.blade.php';
+@source '../../vendor/livewire/flux/stubs/**/*.blade.php';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+
+@theme {
+    /* Typography */
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
+        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
+        'Noto Color Emoji';
+
+    /* Main brand palette */
+    --color-frozen-water: #bee9e8;
+    --color-pacific-blue: #62b6cb;
+    --color-yale-blue: #1b4965;
+    --color-pale-sky: #cae9ff;
+    --color-fresh-sky: #5fa8d3;
+
+    /* Brand shades */
+    --color-yale-950: #050e14;
+    --color-yale-900: #0b1d28;
+    --color-yale-800: #102b3c;
+    --color-yale-700: #153a51;
+    --color-yale-600: #1b4965;
+    --color-yale-500: #2b74a1;
+
+    --color-pacific-100: #e0f0f5;
+    --color-pacific-200: #c0e2ea;
+    --color-pacific-300: #a1d3e0;
+    --color-pacific-400: #82c4d5;
+    --color-pacific-500: #62b6cb;
+    --color-pacific-600: #3c9cb5;
+
+    --color-frozen-100: #f2fbfa;
+    --color-frozen-200: #e5f6f6;
+    --color-frozen-300: #d8f2f1;
+    --color-frozen-400: #cbeded;
+    --color-frozen-500: #bee9e8;
+
+    --color-sky-100: #f5fbff;
+    --color-sky-200: #ebf7ff;
+    --color-sky-300: #e0f2ff;
+    --color-sky-400: #d6eeff;
+    --color-sky-500: #cae9ff;
+
+    /* Neutral interface colors */
+    --color-canvas: #f7fafc;
+    --color-surface: #ffffff;
+    --color-surface-muted: #f1f5f9;
+    --color-border-subtle: #e6edf2;
+    --color-border-strong: #d5e0e8;
+
+    /* Text colors */
+    --color-text-primary: #172b3a;
+    --color-text-secondary: #617487;
+    --color-text-muted: #8998a7;
+
+    /* Flux UI accent colors */
+    --color-accent: #1b4965;
+    --color-accent-content: #1b4965;
+    --color-accent-foreground: #ffffff;
+
+    /* Reusable design tokens */
+    --radius-card: 1rem;
+    --radius-control: 0.75rem;
+
+    --shadow-card: 0 2px 8px rgb(27 73 101 / 4%),
+        0 1px 2px rgb(27 73 101 / 3%);
+
+    --shadow-dropdown: 0 12px 32px rgb(27 73 101 / 10%),
+        0 2px 8px rgb(27 73 101 / 4%);
+}
+
+
+@layer theme {
+    .dark {
+        --color-accent: #bee9e8;
+        --color-accent-content: #bee9e8;
+        --color-accent-foreground: #1b4965;
+    }
+}
+
+@layer base {
+
+    *,
+    ::after,
+    ::before,
+    ::backdrop,
+    ::file-selector-button {
+        border-color: var(--color-gray-200, currentColor);
+    }
+}
+
+[data-flux-field]:not(ui-radio, ui-checkbox) {
+    @apply grid gap-2;
+}
+
+[data-flux-label] {
+    @apply  !mb-0 !leading-tight;
+}
+
+input:focus[data-flux-control],
+textarea:focus[data-flux-control],
+select:focus[data-flux-control] {
+    @apply outline-hidden ring-2 ring-accent ring-offset-2 ring-offset-accent-foreground;
+}
+
+/* \[:where(&)\]:size-4 {
+    @apply size-4;
+} */
+
+
+/* =========================================================
+   TDL GLOBAL DESIGN DEFAULTS
+   ========================================================= */
+
+:root {
+    color-scheme: light;
+
+    --tdl-page-background: #f7fafc;
+    --tdl-card-background: #ffffff;
+    --tdl-sidebar-background: #ffffff;
+    --tdl-divider: #e6edf2;
+}
+
+html {
+    background-color: var(--tdl-page-background);
+}
+
+body {
+    background-color: var(--tdl-page-background);
+    color: #172b3a;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+    background-color: #bee9e8;
+    color: #1b4965;
+}
+
+:focus-visible {
+    outline: 2px solid #62b6cb;
+    outline-offset: 3px;
+}
+
