@@ -5,6 +5,7 @@ use App\Http\Controllers\DomainSearchController;
 use App\Http\Controllers\Admin\UserManagementController;
 use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\CustomerManagementController;
+use App\Http\Controllers\Webhooks\SafepayWebhookController;
 
 Route::view('/', 'welcome')->name('home');
 
@@ -137,5 +138,43 @@ Route::middleware(['auth', 'account.active', 'verified'])->group(function () {
                 ->name('dashboard');
         });
 });
+
+Route::post(
+    '/webhooks/payments/safepay',
+    SafepayWebhookController::class
+)
+    ->withoutMiddleware([
+        \Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class,
+    ])
+    ->name('webhooks.payments.safepay');
+
+/*
+|--------------------------------------------------------------------------
+| Local Safepay Sandbox Testing
+|--------------------------------------------------------------------------
+|
+| Temporary routes for hosted checkout integration testing.
+| These routes must not perform financial fulfillment.
+|
+*/
+
+if (
+    app()->environment('local') &&
+    config('services.safepay.environment') === 'sandbox'
+) {
+    Route::get('/sandbox/safepay/success', function () {
+        return response()->json([
+            'message' => 'Returned from Safepay checkout.',
+            'payment_verified' => false,
+        ])->header('Cache-Control', 'no-store');
+    })->name('sandbox.safepay.success');
+
+    Route::get('/sandbox/safepay/cancel', function () {
+        return response()->json([
+            'message' => 'Returned from cancelled checkout.',
+            'payment_verified' => false,
+        ])->header('Cache-Control', 'no-store');
+    })->name('sandbox.safepay.cancel');
+}
 
 require __DIR__.'/settings.php';
