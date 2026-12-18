@@ -72,4 +72,10 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     {
         return $this->hasMany(Order::class);
     }
+
+    public function domainContacts(): HasMany
+    {
+        return $this->hasMany(DomainContact::class);
+    }
+
 }

@@ -51,6 +51,11 @@ class RolesAndPermissionsSeeder extends Seeder
             'roles.manage',
             'settings.manage',
             'audit-logs.view',
+
+            //Payments
+            'payments.view-own',
+            'payments.view',
+            'payments.manage',
         ];
 
         foreach ($permissions as $permission) {
@@ -97,6 +102,8 @@ class RolesAndPermissionsSeeder extends Seeder
             'support.manage',
             'audit-logs.view',
             'users.manage',
+            'payments.view',
+            'payments.manage',
         ]);
 
         // Support staff should not receive financial or system administration access.
@@ -119,6 +126,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'invoices.view-own',
             'hosting.view-own',
             'support.create-own',
+            'payments.view-own',
         ]);
 
         // Super-admin bypass will be implemented in the authorization layer.

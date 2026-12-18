@@ -6,6 +6,7 @@ use App\Enums\CommerceItemType;
 use App\Enums\FulfillmentStatus;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class OrderItem extends Model
 {
@@ -43,4 +44,15 @@ class OrderItem extends Model
     {
         return $this->belongsTo(HostingPackage::class);
     }
+
+    public function domainRegistration(): HasOne
+    {
+        return $this->hasOne(DomainRegistration::class);
+    }
+
+    public function hostingAccount(): HasOne
+    {
+        return $this->hasOne(HostingAccount::class);
+    }
+    
 }

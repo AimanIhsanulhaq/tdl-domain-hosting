@@ -30,4 +30,9 @@ class HostingPackage extends Model
     {
         return $this->hasMany(OrderItem::class);
     }
+
+    public function hostingAccounts(): HasMany
+    {
+        return $this->hasMany(HostingAccount::class);
+    }
 }
