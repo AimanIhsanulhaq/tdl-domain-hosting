@@ -50,7 +50,7 @@ class SafepayGateway implements PaymentGateway
             'environment' => $environment,
             'tracker' => $providerReference,
             'tbt' => $passport,
-            'source' => 'custom',
+            'source' => 'hosted',
             'redirect_url' => $returnUrl,
             'cancel_url' => $cancelUrl,
         ]);

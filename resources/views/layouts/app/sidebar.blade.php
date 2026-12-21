@@ -158,13 +158,34 @@
                         My Hosting
                     </flux:sidebar.item>
 
-                    <flux:sidebar.item icon="document-text" href="#">
-                        Orders &amp; Invoices
-                    </flux:sidebar.item>
+                    @can('orders.view-own')
+                        <flux:sidebar.item
+                            icon="document-text"
+                            :href="route('customer.orders.index')"
+                            :current="request()->routeIs('customer.orders.*')"
+                            wire:navigate
+                        >
+                            Orders
+                        </flux:sidebar.item>
+                    @endcan
 
                     <flux:sidebar.item icon="question-mark-circle" href="#">
                         Support Tickets
                     </flux:sidebar.item>
+
+                    @if (auth()->user()->hasRole('customer'))
+                        <flux:sidebar.item
+                            icon="shopping-cart"
+                            :href="route('customer.cart.index')"
+                            :current="request()->routeIs(
+                                'customer.cart.*',
+                                'customer.checkout.*'
+                            )"
+                            wire:navigate
+                        >
+                            Shopping Cart
+                        </flux:sidebar.item>
+                    @endif
 
                 </flux:sidebar.group>
 
@@ -228,6 +249,8 @@
             </div>
 
             <flux:spacer />
+
+            <x-cart-link />
 
             <flux:dropdown position="bottom" align="end" class="hidden lg:block">
                 <flux:profile

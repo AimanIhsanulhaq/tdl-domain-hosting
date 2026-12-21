@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Jobs\CheckDomainAvailability;
 use App\Services\DynadotService;
+use App\Services\Commerce\PublicDomainResult;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -150,6 +151,12 @@ class DomainSearchController extends Controller
             return response()->json([
                 'message' => 'This search has expired or could not be found. Please search again.',
             ], 404);
+        }
+
+        if (is_array($search['results'] ?? null)) {
+            $search['results'] = PublicDomainResult::collection(
+                $search['results']
+            );
         }
 
         return response()->json($search);

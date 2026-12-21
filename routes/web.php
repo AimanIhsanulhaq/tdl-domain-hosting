@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\UserManagementController;
 use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\CustomerManagementController;
 use App\Http\Controllers\Webhooks\SafepayWebhookController;
+use App\Http\Controllers\Customer\CartController;
 
 Route::view('/', 'welcome')->name('home');
 
@@ -125,8 +126,32 @@ Route::middleware(['auth', 'account.active', 'verified'])->group(function () {
         ->name('customer.')
         ->middleware('role:customer')
         ->group(function () {
+
             Route::view('/dashboard', 'dashboard')
                 ->name('dashboard');
+
+            // Shopping cart.
+            Route::get('/cart', [
+                CartController::class,
+                'index',
+            ])->name('cart.index');
+
+            Route::post('/cart/domains', [
+                CartController::class,
+                'store',
+            ])
+                ->middleware('throttle:10,1')
+                ->name('cart.domains.store');
+
+            Route::delete('/cart/items/{item}', [
+                CartController::class,
+                'destroy',
+            ])
+                ->whereNumber('item')
+                ->middleware('throttle:30,1')
+                ->name('cart.items.destroy');
+
+            require __DIR__.'/customer-checkout.php';
         });
 
     // Support staff area.

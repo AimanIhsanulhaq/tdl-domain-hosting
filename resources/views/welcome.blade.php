@@ -31,6 +31,7 @@
 
             <div class="flex items-center gap-3 sm:gap-5">
                 @auth
+                    <x-cart-link />
                     <a
                         href="{{ route('dashboard') }}"
                         class="rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-sky-800"

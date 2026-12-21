@@ -165,6 +165,68 @@ class DynadotService
     }
 
     /**
+     * Retrieve fresh availability and pricing for exact domains.
+     *
+     * Used by the cart and checkout, without using cached quotes.
+     */
+    public function freshQuotes(array $domains): array
+    {
+        $domains = array_values(array_unique(array_map(
+            fn (string $domain) => strtolower(trim($domain)),
+            $domains
+        )));
+
+        if ($domains === [] || count($domains) > 20) {
+            throw new \InvalidArgumentException(
+                'Invalid number of domains requested.'
+            );
+        }
+
+        foreach ($domains as $domain) {
+            if (! preg_match(
+                '/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.[a-z]{2,63}$/D',
+                $domain
+            )) {
+                throw new \InvalidArgumentException(
+                    'Invalid domain name.'
+                );
+            }
+        }
+
+        $results = [];
+
+        $batchSize = max(1, min(100, (int) config(
+            'services.dynadot.search_batch_size',
+            100
+        )));
+
+        foreach (array_chunk($domains, $batchSize) as $batch) {
+            foreach ($this->bulkSearch($batch) as $result) {
+                $domain = $result['domain'];
+
+                if (
+                    ! in_array($domain, $batch, true) ||
+                    isset($results[$domain])
+                ) {
+                    throw new RuntimeException(
+                        'Unexpected domain provider response.'
+                    );
+                }
+
+                $results[$domain] = $result;
+            }
+        }
+
+        if (array_diff($domains, array_keys($results)) !== []) {
+            throw new RuntimeException(
+                'The provider returned incomplete pricing information.'
+            );
+        }
+
+        return $results;
+    }
+
+    /**
      * Request availability and pricing for a batch of domains
      * using the legacy Dynadot API.
      */
@@ -209,13 +271,12 @@ class DynadotService
              * The legacy API key is sent in the query string.
              */
             Log::error('Dynadot legacy API connection failed.', [
-                'message' => $exception->getMessage(),
+                'exception' => $exception::class,
                 'domain_count' => count($domains),
             ]);
 
             throw new RuntimeException(
                 'Unable to connect to the domain provider. Please try again.',
-                previous: $exception
             );
         }
 

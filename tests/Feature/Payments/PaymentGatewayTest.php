@@ -160,7 +160,7 @@ test('safepay creates a hosted checkout session', function () {
     expect($query['environment'])->toBe('sandbox')
         ->and($query['tracker'])->toBe('track_test-001')
         ->and($query['tbt'])->toBe('test-passport-token')
-        ->and($query['source'])->toBe('custom')
+        ->and($query['source'])->toBe('hosted')
         ->and($query['redirect_url'])->toBe(
             'http://localhost:8000/sandbox/safepay/success'
         )

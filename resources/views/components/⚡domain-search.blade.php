@@ -2,6 +2,7 @@
 
 use App\Jobs\CheckDomainAvailability;
 use App\Services\DynadotService;
+use App\Services\Commerce\PublicDomainResult;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
@@ -121,7 +122,7 @@ new class extends Component
 
         if ($this->searchStatus === 'completed') {
             $this->results = is_array($state['results'] ?? null)
-                ? $state['results']
+                ? PublicDomainResult::collection($state['results'])
                 : [];
 
             if ($this->requestedDomain !== '') {
@@ -141,6 +142,16 @@ new class extends Component
 ?>
 
 <div class="min-h-screen bg-slate-50 text-slate-900">
+
+    @if ($errors->has('cart') || $errors->has('domain'))
+        <div class="mx-auto max-w-7xl px-5 pt-5 sm:px-8">
+            <div role="alert"
+                class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+                {{ $errors->first('cart') ?: $errors->first('domain') }}
+            </div>
+        </div>
+    @endif
+
     <section class="relative isolate overflow-hidden bg-white">
         <div class="absolute inset-0 -z-10 bg-gradient-to-br from-cyan-50 via-white to-blue-50"></div>
 
@@ -321,7 +332,7 @@ new class extends Component
                                         @endif
                                     @endif
 
-                                    <div class="flex items-center sm:justify-end">
+                                    <div class="flex flex-wrap items-center gap-2 sm:justify-end">
                                         @if ($isAvailable)
                                             <span class="inline-flex min-h-9 items-center gap-2 rounded-lg bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-200">
                                                 <span class="size-1.5 rounded-full bg-emerald-500"></span>
@@ -335,6 +346,50 @@ new class extends Component
                                             <span class="inline-flex min-h-9 items-center rounded-lg bg-amber-50 px-3 py-2 text-xs font-medium text-amber-800">
                                                 Try again
                                             </span>
+                                        @endif
+
+                                        @if ($isAvailable && ($result['pricing_available'] ?? false))
+                                            @auth
+                                                @if (auth()->user()->hasRole('customer'))
+                                                    <form method="POST"
+                                                        action="{{ route('customer.cart.domains.store') }}"
+                                                        x-data="{ submitting: false }"
+                                                        x-on:submit="submitting = true">
+
+                                                        @csrf
+
+                                                        <input type="hidden"
+                                                            name="domain"
+                                                            value="{{ $result['domain'] }}">
+
+                                                        <button type="submit"
+                                                                x-bind:disabled="submitting"
+                                                                class="inline-flex min-h-9 items-center justify-center gap-2 rounded-lg bg-[#1b4965] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#153b52] disabled:cursor-wait disabled:opacity-60">
+
+                                                            <svg class="size-4"
+                                                                viewBox="0 0 24 24"
+                                                                fill="none"
+                                                                stroke="currentColor"
+                                                                stroke-width="1.8"
+                                                                aria-hidden="true">
+                                                                <path d="M3 3h2l2.4 12h11.8l2-8H6"/>
+                                                                <circle cx="9" cy="20" r="1"/>
+                                                                <circle cx="18" cy="20" r="1"/>
+                                                            </svg>
+
+                                                            <span x-text="submitting ? 'Adding...' : 'Add to cart'">
+                                                                Add to cart
+                                                            </span>
+
+                                                        </button>
+                                                    </form>
+                                                @endif
+                                            @else
+                                                <a href="{{ route('login') }}"
+                                                class="inline-flex min-h-9 items-center justify-center rounded-lg bg-[#1b4965] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#153b52]">
+                                                    Login to buy
+                                                </a>
+                                            @endauth
                                         @endif
                                     </div>
 
